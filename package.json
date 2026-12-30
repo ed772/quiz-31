@@ -1,0 +1,17 @@
+{
+  "name": "quiz-31",
+  "version": "1.0.0",
+  "description": "Bibelquiz für zwei Gruppen: Leitung am iPad, Spieler am Handy",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

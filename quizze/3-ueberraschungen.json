@@ -1,0 +1,51 @@
+{
+  "titel": "Überraschungen",
+  "untertitel": "Was viele falsch wissen, schwere Bücher und die Zeiten der Bibel",
+  "runden": [
+    {
+      "titel": "Hättest du es gewusst?",
+      "fragen": [
+        { "typ": "auswahl", "frage": "Wie viele Weise aus dem Morgenland kamen zu Jesus?", "optionen": ["Zwei", "Drei", "Zwölf", "Die Bibel nennt keine Zahl"], "loesung": 3, "erklaerung": "Die Bibel nennt drei Geschenke: Gold, Weihrauch und Myrrhe. Die Zahl der Weisen nennt sie nicht.", "stelle": "Matthäus 2,1 und 2,11" },
+        { "typ": "auswahl", "frage": "Welches Tier sprach mit dem Propheten Bileam?", "optionen": ["Eine Schlange", "Ein Rabe", "Eine Eselin", "Ein Kamel"], "loesung": 2, "erklaerung": "Gott öffnete der Eselin den Mund.", "stelle": "4. Mose 22,28" },
+        { "typ": "auswahl", "frage": "Wer ist der älteste Mensch, den die Bibel nennt?", "optionen": ["Adam", "Methusalem", "Noah", "Abraham"], "loesung": 1, "erklaerung": "Methusalem wurde 969 Jahre alt.", "stelle": "1. Mose 5,27" },
+        { "typ": "text", "frage": "Welcher Prophet fuhr im Sturmwind in den Himmel, als ein feuriger Wagen erschien?", "loesung": ["Elia", "Elija", "Elias"], "erklaerung": "Elia fuhr im Sturmwind in den Himmel. Elisa sah es.", "stelle": "2. Könige 2,11" },
+        { "typ": "auswahl", "frage": "In welcher Sprache wurde der größte Teil des Alten Testaments geschrieben?", "optionen": ["Griechisch", "Latein", "Hebräisch", "Ägyptisch"], "loesung": 2, "erklaerung": "Das Alte Testament ist fast ganz auf Hebräisch geschrieben, kleine Teile auf Aramäisch. Das Neue Testament ist auf Griechisch geschrieben." },
+        { "typ": "auswahl", "frage": "Welcher König sah eine Hand, die an die Wand schrieb?", "optionen": ["Belsazar", "Nebukadnezar", "Darius", "Kyrus"], "loesung": 0, "erklaerung": "Bei einem Fest von König Belsazar schrieb eine Hand an die Wand. Daniel deutete die Schrift.", "stelle": "Daniel 5,5" },
+        { "typ": "auswahl", "frage": "Wo steht der Satz: Hilf dir selbst, dann hilft dir Gott?", "optionen": ["In den Sprüchen", "In der Bergpredigt", "Nirgends in der Bibel", "In den Psalmen"], "loesung": 2, "erklaerung": "Dieser Satz steht nicht in der Bibel. Er ist ein Sprichwort." },
+        { "typ": "text", "frage": "Welcher Jünger ging ein Stück auf dem Wasser zu Jesus?", "loesung": ["Petrus", "Simon Petrus", "Simon"], "erklaerung": "Petrus stieg aus dem Boot und ging auf dem Wasser. Dann bekam er Angst und begann zu sinken.", "stelle": "Matthäus 14,29-30" },
+        { "typ": "auswahl", "frage": "Wie viel Zeit liegt ungefähr zwischen dem Propheten Maleachi und der Geburt von Jesus?", "optionen": ["Etwa 40 Jahre", "Etwa 100 Jahre", "Etwa 400 Jahre", "Etwa 1000 Jahre"], "loesung": 2, "erklaerung": "Zwischen dem Alten und dem Neuen Testament liegen etwa 400 Jahre." },
+        { "typ": "auswahl", "frage": "Welcher Apostel arbeitete als Zeltmacher?", "optionen": ["Petrus", "Lukas", "Barnabas", "Paulus"], "loesung": 3, "erklaerung": "Paulus arbeitete in Korinth als Zeltmacher, zusammen mit Aquila und Priszilla.", "stelle": "Apostelgeschichte 18,3" }
+      ]
+    },
+    {
+      "titel": "Buchstabendreher für Profis",
+      "fragen": [
+        { "typ": "dreher", "wort": "Obadja" },
+        { "typ": "dreher", "wort": "Nehemia" },
+        { "typ": "dreher", "wort": "Habakuk" },
+        { "typ": "dreher", "wort": "Jakobus" },
+        { "typ": "dreher", "wort": "Hesekiel" },
+        { "typ": "dreher", "wort": "Kolosser" },
+        { "typ": "dreher", "wort": "Korinther" },
+        { "typ": "dreher", "wort": "Timotheus" },
+        { "typ": "dreher", "wort": "Klagelieder" },
+        { "typ": "dreher", "wort": "Thessalonicher", "zeit": 75 }
+      ]
+    },
+    {
+      "titel": "Was war zuerst?",
+      "fragen": [
+        { "typ": "reihenfolge", "frage": "Bringe die Ereignisse in die richtige Reihenfolge.", "elemente": ["Schöpfung", "Sintflut", "Turmbau zu Babel", "Gott ruft Abraham"], "stelle": "1. Mose 1 bis 12" },
+        { "typ": "reihenfolge", "frage": "Wer lebte zuerst? Beginne mit dem Ältesten.", "elemente": ["Abraham", "Isaak", "Jakob", "Josef"], "erklaerung": "Abraham ist der Vater von Isaak, Isaak der Vater von Jakob, Jakob der Vater von Josef." },
+        { "typ": "reihenfolge", "frage": "Bringe den Weg Israels in die richtige Reihenfolge.", "elemente": ["Auszug aus Ägypten", "Zehn Gebote am Sinai", "40 Jahre in der Wüste", "Die Mauern von Jericho fallen"] },
+        { "typ": "reihenfolge", "frage": "Welcher König regierte zuerst?", "elemente": ["Saul", "David", "Salomo", "Rehabeam"], "erklaerung": "Nach Salomo wurde sein Sohn Rehabeam König. Dann teilte sich das Reich." },
+        { "typ": "reihenfolge", "frage": "Wer lebte zuerst? Beginne mit dem Ältesten.", "elemente": ["Josua", "Simson", "Samuel", "David"], "erklaerung": "Josua führte Israel in das Land. Simson war Richter. Samuel salbte später David zum König." },
+        { "typ": "reihenfolge", "frage": "Bringe die Zeit der Könige in die richtige Reihenfolge.", "elemente": ["Das Reich teilt sich", "Samaria fällt an die Assyrer", "Jerusalem wird zerstört", "Rückkehr aus Babylon"] },
+        { "typ": "reihenfolge", "frage": "Bringe das Leben von Jesus in die richtige Reihenfolge.", "elemente": ["Geburt in Bethlehem", "Taufe im Jordan", "Bergpredigt", "Kreuzigung"] },
+        { "typ": "reihenfolge", "frage": "Bringe die letzte Woche in Jerusalem in die richtige Reihenfolge.", "elemente": ["Einzug in Jerusalem", "Letztes Abendmahl", "Kreuzigung", "Auferstehung"] },
+        { "typ": "reihenfolge", "frage": "Was geschah zuerst?", "elemente": ["Auferstehung", "Himmelfahrt", "Pfingsten", "Saulus begegnet Jesus bei Damaskus"], "stelle": "Apostelgeschichte 1, 2 und 9" },
+        { "typ": "reihenfolge", "frage": "In welcher Reihenfolge stehen diese Bücher in der Bibel?", "elemente": ["1. Mose", "Psalmen", "Jesaja", "Matthäus"] }
+      ]
+    }
+  ]
+}

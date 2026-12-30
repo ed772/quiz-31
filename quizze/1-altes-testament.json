@@ -1,0 +1,51 @@
+{
+  "titel": "Altes Testament",
+  "untertitel": "Von der Schöpfung bis zu den Propheten",
+  "runden": [
+    {
+      "titel": "Bibelfragen",
+      "fragen": [
+        { "typ": "auswahl", "frage": "Wie viele Tiere waren auf der Arche Noah?", "optionen": ["Genau 2 von jeder Art", "Genau 1000 Tiere", "Die Bibel nennt keine Gesamtzahl", "Genau 7 von jeder Art"], "loesung": 2, "erklaerung": "Die Bibel nennt keine Gesamtzahl. Von den unreinen Tieren kam je ein Paar, von den reinen Tieren und den Vögeln je sieben.", "stelle": "1. Mose 7,2-3" },
+        { "typ": "auswahl", "frage": "Wie viele Tage und Nächte regnete es bei der Sintflut?", "optionen": ["7", "40", "100", "150"], "loesung": 1, "erklaerung": "Es regnete 40 Tage und 40 Nächte.", "stelle": "1. Mose 7,12" },
+        { "typ": "text", "frage": "Wie hieß der Bruder von Mose, der für ihn sprechen sollte?", "loesung": ["Aaron", "Aron"], "erklaerung": "Aaron war der Bruder von Mose und sein Sprecher.", "stelle": "2. Mose 4,14-16" },
+        { "typ": "auswahl", "frage": "Womit traf David den Riesen Goliat?", "optionen": ["Mit einem Speer", "Mit Pfeil und Bogen", "Mit einem Stein aus der Schleuder", "Mit einer Keule"], "loesung": 2, "erklaerung": "David traf Goliat mit einem Stein aus seiner Schleuder an der Stirn.", "stelle": "1. Samuel 17,49" },
+        { "typ": "text", "frage": "Wie hieß der erste König von Israel?", "loesung": ["Saul"], "erklaerung": "Samuel salbte Saul zum ersten König.", "stelle": "1. Samuel 10,1" },
+        { "typ": "auswahl", "frage": "Welches Meer teilte Gott für das Volk Israel?", "optionen": ["Das Schilfmeer (Rotes Meer)", "Das Tote Meer", "Den See Genezareth", "Das Mittelmeer"], "loesung": 0, "erklaerung": "Israel zog trocken durch das Schilfmeer.", "stelle": "2. Mose 14,21-22" },
+        { "typ": "auswahl", "frage": "Wie viele Söhne hatte Jakob?", "optionen": ["7", "10", "12", "14"], "loesung": 2, "erklaerung": "Jakob hatte zwölf Söhne. Von ihnen kommen die zwölf Stämme Israels.", "stelle": "1. Mose 35,22" },
+        { "typ": "text", "frage": "Bei welcher Stadt stürzten die Mauern ein, nachdem Israel sieben Tage um die Stadt gezogen war?", "loesung": ["Jericho"], "erklaerung": "Die Mauern von Jericho fielen beim Schall der Posaunen.", "stelle": "Josua 6,20" },
+        { "typ": "auswahl", "frage": "Wer wurde in die Löwengrube geworfen?", "optionen": ["Josef", "Jeremia", "Elia", "Daniel"], "loesung": 3, "erklaerung": "Daniel betete weiter zu Gott. Gott verschloss den Löwen das Maul.", "stelle": "Daniel 6,17-23" },
+        { "typ": "auswahl", "frage": "Welche Frau wurde Königin in Persien und rettete ihr Volk?", "optionen": ["Rut", "Ester", "Debora", "Hanna"], "loesung": 1, "erklaerung": "Ester wurde Königin und setzte sich beim König für die Juden ein.", "stelle": "Ester 2,17 und 7,3-4" }
+      ]
+    },
+    {
+      "titel": "Buchstabendreher",
+      "fragen": [
+        { "typ": "dreher", "wort": "Josua" },
+        { "typ": "dreher", "wort": "Hiob" },
+        { "typ": "dreher", "wort": "Daniel" },
+        { "typ": "dreher", "wort": "Jona" },
+        { "typ": "dreher", "wort": "Richter" },
+        { "typ": "dreher", "wort": "Psalmen", "auch": ["Psalm"] },
+        { "typ": "dreher", "wort": "Jesaja" },
+        { "typ": "dreher", "wort": "Sprüche" },
+        { "typ": "dreher", "wort": "Jeremia" },
+        { "typ": "dreher", "wort": "Maleachi" }
+      ]
+    },
+    {
+      "titel": "Wahr oder falsch?",
+      "fragen": [
+        { "typ": "wahrfalsch", "frage": "Adam und Eva aßen im Garten Eden einen Apfel.", "loesung": false, "erklaerung": "Die Bibel spricht nur von einer Frucht. Ein Apfel wird nicht genannt.", "stelle": "1. Mose 3,6" },
+        { "typ": "wahrfalsch", "frage": "Das Volk Israel wanderte 40 Jahre durch die Wüste.", "loesung": true, "erklaerung": "Für jeden Tag der Kundschafter ein Jahr: 40 Jahre.", "stelle": "4. Mose 14,33-34" },
+        { "typ": "wahrfalsch", "frage": "Mose führte das Volk Israel selbst in das verheißene Land hinein.", "loesung": false, "erklaerung": "Mose sah das Land nur vom Berg Nebo. Josua führte das Volk hinein.", "stelle": "5. Mose 34,1-5" },
+        { "typ": "wahrfalsch", "frage": "Im Buch Jona steht, dass ein Wal den Propheten verschluckte.", "loesung": false, "erklaerung": "Im Buch Jona steht: ein großer Fisch.", "stelle": "Jona 2,1" },
+        { "typ": "wahrfalsch", "frage": "Methusalem wurde 969 Jahre alt.", "loesung": true, "erklaerung": "Methusalem ist der älteste Mensch, den die Bibel nennt.", "stelle": "1. Mose 5,27" },
+        { "typ": "wahrfalsch", "frage": "König David baute den ersten Tempel in Jerusalem.", "loesung": false, "erklaerung": "David plante den Tempel. Sein Sohn Salomo baute ihn.", "stelle": "1. Könige 6,1" },
+        { "typ": "wahrfalsch", "frage": "Im hebräischen Buch Ester kommt das Wort Gott nicht vor.", "loesung": true, "erklaerung": "Das Buch nennt Gott nicht direkt. Trotzdem zeigt es, wie Gott sein Volk bewahrt." },
+        { "typ": "wahrfalsch", "frage": "Simson verlor seine Kraft, als man ihm die Haare abschnitt.", "loesung": true, "erklaerung": "Delila ließ ihm die sieben Locken abschneiden. Da wich seine Kraft von ihm.", "stelle": "Richter 16,17-19" },
+        { "typ": "wahrfalsch", "frage": "Die Zehn Gebote stehen nur an einer einzigen Stelle in der Bibel.", "loesung": false, "erklaerung": "Sie stehen zweimal: in 2. Mose 20 und in 5. Mose 5.", "stelle": "2. Mose 20 und 5. Mose 5" },
+        { "typ": "wahrfalsch", "frage": "Psalm 119 ist der längste Psalm der Bibel.", "loesung": true, "erklaerung": "Psalm 119 hat 176 Verse." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "titel": "Neues Testament",
+  "untertitel": "Jesus, die Jünger und die ersten Gemeinden",
+  "runden": [
+    {
+      "titel": "Bibelfragen",
+      "fragen": [
+        { "typ": "auswahl", "frage": "In welcher Stadt wurde Jesus geboren?", "optionen": ["Nazareth", "Bethlehem", "Jerusalem", "Kapernaum"], "loesung": 1, "erklaerung": "Jesus wurde in Bethlehem geboren und wuchs in Nazareth auf.", "stelle": "Lukas 2,4-7" },
+        { "typ": "text", "frage": "Wer taufte Jesus im Jordan?", "loesung": ["Johannes", "Johannes der Täufer", "Der Täufer"], "erklaerung": "Johannes der Täufer taufte Jesus im Jordan.", "stelle": "Matthäus 3,13" },
+        { "typ": "auswahl", "frage": "Wie viele Apostel wählte Jesus aus?", "optionen": ["7", "10", "12", "70"], "loesung": 2, "erklaerung": "Jesus setzte zwölf Apostel ein.", "stelle": "Markus 3,14" },
+        { "typ": "auswahl", "frage": "Welches war das erste Zeichen von Jesus im Johannesevangelium?", "optionen": ["Er stillte einen Sturm", "Er machte Wasser zu Wein", "Er heilte einen Blinden", "Er speiste 5000 Menschen"], "loesung": 1, "erklaerung": "Auf der Hochzeit in Kana machte Jesus Wasser zu Wein.", "stelle": "Johannes 2,11" },
+        { "typ": "text", "frage": "Wie hieß der Jünger, der Jesus verriet?", "loesung": ["Judas", "Judas Iskariot", "Judas Ischariot", "Judas Iskarioth"], "erklaerung": "Judas Iskariot verriet Jesus an die Hohenpriester.", "stelle": "Matthäus 26,14-16" },
+        { "typ": "auswahl", "frage": "Was hatten die Jünger, bevor Jesus die 5000 Menschen speiste?", "optionen": ["7 Brote und 2 Fische", "2 Brote und 5 Fische", "12 Brote und 3 Fische", "5 Brote und 2 Fische"], "loesung": 3, "erklaerung": "Es waren fünf Brote und zwei Fische.", "stelle": "Matthäus 14,17" },
+        { "typ": "auswahl", "frage": "Welcher Jünger sagte dreimal, dass er Jesus nicht kennt?", "optionen": ["Petrus", "Thomas", "Johannes", "Andreas"], "loesung": 0, "erklaerung": "Petrus verleugnete Jesus dreimal, bevor der Hahn krähte.", "stelle": "Lukas 22,61" },
+        { "typ": "text", "frage": "Auf welcher Insel war Johannes, als er die Offenbarung empfing?", "loesung": ["Patmos"], "erklaerung": "Johannes war auf der Insel Patmos.", "stelle": "Offenbarung 1,9" },
+        { "typ": "auswahl", "frage": "Welchen Beruf hatte Matthäus, bevor er Jesus folgte?", "optionen": ["Fischer", "Zimmermann", "Zöllner", "Arzt"], "loesung": 2, "erklaerung": "Matthäus saß am Zoll, als Jesus ihn rief.", "stelle": "Matthäus 9,9" },
+        { "typ": "auswahl", "frage": "Auf dem Weg in welche Stadt begegnete Saulus dem auferstandenen Jesus?", "optionen": ["Rom", "Antiochia", "Ephesus", "Damaskus"], "loesung": 3, "erklaerung": "Kurz vor Damaskus umstrahlte ihn ein Licht vom Himmel.", "stelle": "Apostelgeschichte 9,3" }
+      ]
+    },
+    {
+      "titel": "Buchstabendreher",
+      "fragen": [
+        { "typ": "dreher", "wort": "Lukas" },
+        { "typ": "dreher", "wort": "Titus" },
+        { "typ": "dreher", "wort": "Markus" },
+        { "typ": "dreher", "wort": "Römer" },
+        { "typ": "dreher", "wort": "Galater" },
+        { "typ": "dreher", "wort": "Epheser" },
+        { "typ": "dreher", "wort": "Hebräer" },
+        { "typ": "dreher", "wort": "Matthäus" },
+        { "typ": "dreher", "wort": "Philipper" },
+        { "typ": "dreher", "wort": "Offenbarung" }
+      ]
+    },
+    {
+      "titel": "Zahlen schätzen",
+      "fragen": [
+        { "typ": "schaetzen", "frage": "Wie viele Bücher hat das Neue Testament?", "loesung": 27, "toleranz": 0, "einheit": "Bücher", "erklaerung": "Das Neue Testament hat 27 Bücher." },
+        { "typ": "schaetzen", "frage": "Wie viele Tage fastete Jesus in der Wüste?", "loesung": 40, "toleranz": 0, "einheit": "Tage", "erklaerung": "Jesus fastete 40 Tage und 40 Nächte.", "stelle": "Matthäus 4,2" },
+        { "typ": "schaetzen", "frage": "Wie viele Kapitel hat das Matthäusevangelium?", "loesung": 28, "toleranz": 2, "einheit": "Kapitel", "erklaerung": "Das Matthäusevangelium hat 28 Kapitel." },
+        { "typ": "schaetzen", "frage": "Wie viele Körbe mit Brotresten blieben nach der Speisung der 5000 übrig?", "loesung": 12, "toleranz": 0, "einheit": "Körbe", "erklaerung": "Die Jünger sammelten zwölf Körbe voll.", "stelle": "Matthäus 14,20" },
+        { "typ": "schaetzen", "frage": "Wie viele große Fische waren im Netz, als Jesus nach der Auferstehung am See erschien?", "loesung": 153, "toleranz": 15, "einheit": "Fische", "erklaerung": "Es waren 153 große Fische, und das Netz zerriss nicht.", "stelle": "Johannes 21,11" },
+        { "typ": "schaetzen", "frage": "Wie viele Silberstücke bekam Judas für den Verrat?", "loesung": 30, "toleranz": 0, "einheit": "Silberstücke", "erklaerung": "Die Hohenpriester gaben ihm 30 Silberstücke.", "stelle": "Matthäus 26,15" },
+        { "typ": "schaetzen", "frage": "Wie viele Jahre war die Frau krank, die das Gewand von Jesus berührte?", "loesung": 12, "toleranz": 1, "einheit": "Jahre", "erklaerung": "Sie litt seit zwölf Jahren an Blutungen.", "stelle": "Markus 5,25" },
+        { "typ": "schaetzen", "frage": "Wie viele Menschen ließen sich an Pfingsten taufen?", "loesung": 3000, "toleranz": 300, "einheit": "Menschen", "erklaerung": "Etwa 3000 Menschen kamen an diesem Tag dazu.", "stelle": "Apostelgeschichte 2,41" },
+        { "typ": "schaetzen", "frage": "Wie viele Briefe im Neuen Testament nennen Paulus als Absender?", "loesung": 13, "toleranz": 1, "einheit": "Briefe", "erklaerung": "Es sind 13 Briefe, vom Römerbrief bis zum Brief an Philemon." },
+        { "typ": "schaetzen", "frage": "Wie viele Kapitel hat die Offenbarung?", "loesung": 22, "toleranz": 1, "einheit": "Kapitel", "erklaerung": "Die Offenbarung hat 22 Kapitel." }
+      ]
+    }
+  ]
+}

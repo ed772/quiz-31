@@ -1,0 +1,13 @@
+# Einstellungen für den Hosting-Dienst Render (render.com).
+# Die PIN steht NICHT hier. Render fragt beim Anlegen danach (QUIZ_PIN).
+services:
+  - type: web
+    name: quiz-31
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: QUIZ_PIN
+        sync: false
