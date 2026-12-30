@@ -14,7 +14,7 @@ const PIN = String(process.env.QUIZ_PIN || crypto.randomInt(1000, 10000));
 const PUBLIC = path.join(__dirname, 'public');
 const QUIZ_DIR = path.join(__dirname, 'quizze');
 const TEAM_NAMES = ['Rot', 'Blau'];
-const TEAM_COLORS = ['#d63a2f', '#2466c9'];
+const TEAM_COLORS = ['#e0283c', '#2f6fed'];
 
 // Vergleich getippter Antworten: Groß/Klein, Umlaute, Leerzeichen und Satzzeichen zählen nicht.
 function norm(s) {
@@ -61,7 +61,7 @@ const quizzes = loadQuizzes();
 
 // ---------- Spielstand ----------
 const state = {
-  phase: 'lobby',        // lobby | teams | frage | aufloesung | runde | ende
+  phase: 'lobby',        // lobby (Startseite) | frage | aufloesung | runde | ende
   roundScores: [],       // roundScores[runde][team] = Punkte
   players: new Map(),    // token -> {id, name, team, online, score}
   teams: [],             // {id, name, color, score}
@@ -69,12 +69,10 @@ const state = {
   index: -1,             // Nummer der aktuellen Frage
   answers: new Map(),    // playerId -> {value, ms}
   startedAt: 0,
-  deadline: 0,
   result: null,          // Auswertung der aktuellen Frage
 };
 const hostTokens = new Set();
 const streams = new Map(); // token -> Set(res)
-let timer = null;
 let nextPlayerId = 1;
 let pinFails = [];   // Zeitpunkte falscher PIN-Eingaben
 let pinLock = 0;     // bis wann die Anmeldung der Leitung gesperrt ist
@@ -83,12 +81,27 @@ const quiz = () => quizzes.find(q => q.id === state.quizId) || null;
 const question = () => (quiz() && state.index >= 0 ? quiz().fragen[state.index] : null);
 const playerList = () => [...state.players.values()];
 
-function makeTeams() {
-  const n = TEAM_NAMES.length;
-  state.teams = Array.from({ length: n }, (_, i) => ({ id: i, name: TEAM_NAMES[i], color: TEAM_COLORS[i], score: 0 }));
-  const shuffled = playerList().sort(() => Math.random() - 0.5);
-  shuffled.forEach((p, i) => { p.team = i % n; });
-  state.phase = 'teams';
+// Die Gruppen Rot und Blau gibt es von Anfang an. Wer sich anmeldet, kommt in die kleinere Gruppe.
+function initTeams() {
+  state.teams = TEAM_NAMES.map((name, i) => ({ id: i, name, color: TEAM_COLORS[i], score: 0 }));
+}
+initTeams();
+
+function shuffleTeams() {
+  const list = playerList();
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  list.forEach((p, i) => { p.team = i % state.teams.length; });
+}
+
+// Zurück zur Startseite: Das Quiz endet, die Punkte sind weg, die Kandidaten bleiben.
+function goHome() {
+  state.phase = 'lobby'; state.quizId = null; state.index = -1; state.result = null; state.roundScores = [];
+  state.answers = new Map();
+  state.teams.forEach(t => { t.score = 0; });
+  playerList().forEach(p => { p.score = 0; });
 }
 
 function smallestTeam() {
@@ -96,8 +109,8 @@ function smallestTeam() {
   return counts.indexOf(Math.min(...counts));
 }
 
+// Eine Frage hat keine Zeit. Sie bleibt offen, bis alle geantwortet haben oder die Leitung auflöst.
 function startQuestion(index) {
-  clearTimeout(timer);
   state.index = index;
   state.answers = new Map();
   state.result = null;
@@ -105,18 +118,13 @@ function startQuestion(index) {
   state.startedAt = Date.now();
   const q = question();
   if (q.typ === 'dreher') q.buchstaben = scramble(q.wort);
-  const seconds = q.zeit || { auswahl: 30, wahrfalsch: 25, text: 45, dreher: 60, schaetzen: 40, reihenfolge: 50 }[q.typ] || 30;
-  state.deadline = state.startedAt + seconds * 1000;
-  timer = setTimeout(() => { reveal(); broadcast(); }, seconds * 1000 + 500);
 }
 
 // Punkte: jede Frage ist für ein Team bis zu 100 Punkte wert (Anteil richtiger Antworten),
-// damit kleine und große Teams gleiche Chancen haben. Dazu bis zu 20 Punkte für Tempo.
+// damit kleine und große Teams gleiche Chancen haben. Tempo zählt nicht.
 function reveal() {
-  clearTimeout(timer);
   const q = question();
   if (!q || state.phase !== 'frage') return;
-  const total = state.deadline - state.startedAt;
   const perPlayer = new Map();
   let target = null;
   if (q.typ === 'schaetzen') {
@@ -152,15 +160,15 @@ function reveal() {
   const teamResults = state.teams.map(t => {
     const members = playerList().filter(p => p.team === t.id);
     if (!members.length) return { id: t.id, points: 0, right: 0, answered: 0, size: 0 };
-    let sum = 0, speed = 0, right = 0, answered = 0;
+    let sum = 0, right = 0, answered = 0;
     for (const m of members) {
       const r = perPlayer.get(m.id);
       if (!r) continue;
       answered++;
       sum += r.quality;
-      if (r.quality === 1) { right++; speed += Math.max(0, 1 - r.ms / total); m.score += 1; }
+      if (r.quality === 1) { right++; m.score += 1; }
     }
-    const points = Math.round((sum / members.length) * 100 + (speed / members.length) * 20);
+    const points = Math.round((sum / members.length) * 100);
     t.score += points;
     if (!state.roundScores[q.runde]) state.roundScores[q.runde] = state.teams.map(() => 0);
     state.roundScores[q.runde][t.id] += points;
@@ -205,15 +213,14 @@ function view(token) {
     quiz: quiz() ? { id: quiz().id, titel: quiz().titel, anzahl: quiz().fragen.length, runden: quiz().runden.map(r => r.titel) } : null,
     roundScores: state.roundScores,
     index: state.index,
-    deadline: state.deadline,
     startedAt: state.startedAt,
     answered: state.answers.size,
-    question: state.phase === 'lobby' || state.phase === 'teams' ? null : publicQuestion(q, solved),
+    question: state.phase === 'lobby' ? null : publicQuestion(q, solved),
     result: solved && state.result ? { teams: state.result.teams, counts: state.result.counts } : null,
   };
   if (isHost) {
     v.players = playerList().map(p => ({ id: p.id, name: p.name, team: p.team, online: p.online, score: p.score }));
-    v.quizzes = quizzes.map(z => ({ id: z.id, titel: z.titel, untertitel: z.untertitel || '', anzahl: z.fragen.length }));
+    v.quizzes = quizzes.map(z => ({ id: z.id, titel: z.titel, untertitel: z.untertitel || '', anzahl: z.fragen.length, runden: z.runden.map(r => r.titel) }));
     v.typed = (q && (state.phase === 'aufloesung') && ['text', 'dreher', 'schaetzen'].includes(q.typ))
       ? [...state.answers.entries()].map(([pid, a]) => {
           const p = playerList().find(x => x.id === pid);
@@ -240,7 +247,7 @@ function broadcast() {
 // ---------- Aktionen ----------
 function hostAction(a) {
   switch (a.type) {
-    case 'teams': makeTeams(); break;
+    case 'shuffle': if (state.phase === 'lobby') shuffleTeams(); break;
     case 'move': {
       const p = playerList().find(x => x.id === a.playerId);
       if (p && state.teams[a.team]) p.team = a.team;
@@ -251,11 +258,10 @@ function hostAction(a) {
       break;
     }
     case 'start': {
-      if (!quizzes.find(z => z.id === a.quizId) || !state.teams.length) return 'Quiz oder Teams fehlen';
+      if (!quizzes.find(z => z.id === a.quizId)) return 'Dieses Quiz gibt es nicht';
+      if (!state.players.size) return 'Es ist noch niemand angemeldet';
+      goHome();
       state.quizId = a.quizId;
-      state.teams.forEach(t => { t.score = 0; });
-      playerList().forEach(p => { p.score = 0; });
-      state.roundScores = [];
       startQuestion(0);
       break;
     }
@@ -267,22 +273,12 @@ function hostAction(a) {
       const last = state.index + 1 >= fragen.length;
       const roundEnds = last || fragen[state.index + 1].runde !== fragen[state.index].runde;
       if (state.phase === 'aufloesung' && roundEnds) state.phase = 'runde';
-      else if (last) { clearTimeout(timer); state.phase = 'ende'; }
+      else if (last) state.phase = 'ende';
       else startQuestion(state.index + 1);
       break;
     }
-    case 'again': {   // zurück zur Quiz-Auswahl, Teams bleiben
-      clearTimeout(timer);
-      state.phase = 'teams'; state.quizId = null; state.index = -1; state.result = null; state.roundScores = [];
-      state.teams.forEach(t => { t.score = 0; });
-      break;
-    }
-    case 'reset': {   // alles neu, auch die Spieler
-      clearTimeout(timer);
-      state.phase = 'lobby'; state.players.clear(); state.teams = []; state.quizId = null;
-      state.index = -1; state.result = null; state.roundScores = [];
-      break;
-    }
+    case 'home': goHome(); break;                       // Startseite, Kandidaten bleiben
+    case 'reset': goHome(); state.players.clear(); break; // alles neu, alle Kandidaten abgemeldet
     default: return 'Unbekannte Aktion';
   }
   return null;
@@ -300,7 +296,7 @@ function playerAnswer(p, value) {
 }
 
 // ---------- HTTP ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });

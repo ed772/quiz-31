@@ -41,10 +41,14 @@ for (const t of spieler) {
   (async () => { try { while (!(await reader.read()).done); } catch { /* Ende des Tests */ } })();
 }
 await new Promise(r => setTimeout(r, 300));
-await post('/api/action', { token: host, type: 'teams' });
+// Die Gruppen gibt es von Anfang an. Wer sich anmeldet, kommt in die kleinere Gruppe.
 let s = await stand(host);
+check(s.phase === 'lobby' && s.teams.every(t => t.members.length === 2), 'Startseite: je 2 Spieler pro Gruppe gleich nach der Anmeldung');
+check(s.deadline === undefined, 'es gibt keine Zeit pro Frage');
+await post('/api/action', { token: host, type: 'shuffle' });
+s = await stand(host);
 check(s.teams.length === 2 && s.teams[0].name === 'Rot' && s.teams[1].name === 'Blau', 'Gruppen Rot und Blau');
-check(s.teams.every(t => t.members.length === 2), 'je 2 Spieler pro Gruppe');
+check(s.teams.every(t => t.members.length === 2), 'je 2 Spieler pro Gruppe nach dem Mischen');
 const teamOf = Object.fromEntries(s.players.map(p => [p.name, p.team]));
 
 for (const datei of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
@@ -79,7 +83,7 @@ for (const datei of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort())
     s = await stand(host);
     check(s.phase === 'aufloesung', `Frage ${i + 1}: Auflösung kommt, wenn alle geantwortet haben`);
     const rot = s.result.teams[0], blau = s.result.teams[1];
-    check(rot.right === 2 && rot.points >= 100, `Frage ${i + 1} (${f.typ}): Rot richtig, Punkte ${rot.points}`);
+    check(rot.right === 2 && rot.points === 100, `Frage ${i + 1} (${f.typ}): Rot richtig, Punkte ${rot.points}`);
     check(blau.right === 0 && blau.points < 60, `Frage ${i + 1} (${f.typ}): Blau falsch, Punkte ${blau.points}`);
     await post('/api/action', { token: host, type: 'next' });
     if ((i + 1) % 10 === 0) {
@@ -93,9 +97,16 @@ for (const datei of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort())
   s = await stand(host);
   check(s.phase === 'ende' && s.teams[0].score > s.teams[1].score, 'Endergebnis: Rot ist Gesamtsieger');
   console.log(`  Endstand Rot ${s.teams[0].score} : Blau ${s.teams[1].score}`);
-  await post('/api/action', { token: host, type: 'again' });
+  // Startseite: Das Quiz endet, die Punkte sind weg, die Kandidaten bleiben.
+  await post('/api/action', { token: host, type: 'home' });
+  s = await stand(host);
+  check(s.phase === 'lobby' && s.players.length === 4 && s.teams.every(t => t.score === 0) && s.question === null, 'Startseite: Kandidaten bleiben, Punkte sind 0');
 }
+// Zurücksetzen: alle Kandidaten sind abgemeldet.
 await post('/api/action', { token: host, type: 'reset' });
+s = await stand(host);
+check(s.phase === 'lobby' && s.players.length === 0, 'Zurücksetzen: keine Kandidaten mehr');
+check((await stand(spieler[0])).role === 'none', 'Zurücksetzen: Handy ist abgemeldet');
 offen.abort();
 console.log(fehler ? `\n${fehler} FEHLER` : '\nAlles in Ordnung.');
 process.exit(fehler ? 1 : 0);
