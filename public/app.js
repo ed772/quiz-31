@@ -141,15 +141,16 @@ function questionBody(q, solved) {
 // ---------- Spielleitung ----------
 function renderHost() {
   if (S.role !== 'host') {
-    return `<div class="card center"><h1>Quiz 31 · Spielleitung</h1><p>Die PIN steht im Fenster des Servers.</p>
-      <input id="pin" inputmode="numeric" placeholder="PIN" autocomplete="off"><button data-do="login">Anmelden</button></div>`;
+    return `<div class="card center"><h1>Quiz 31 · Spielleitung</h1><p>Bitte die PIN der Spielleitung eintippen.</p>
+      <input id="pin" inputmode="numeric" placeholder="PIN" autocomplete="off"><button data-do="login">Anmelden</button>
+      <p class="switch">Du willst mitspielen? <a href="/">Zur Seite für Spieler</a></p></div>`;
   }
   const speechBtn = `<button class="ghost" data-do="speech">${speechOn ? '🔊 Vorlesen ist an' : '🔇 Vorlesen ist aus'}</button>`;
   if (S.phase === 'lobby') {
     return `<div class="lobby"><div><h1>Quiz 31</h1><p class="big">Öffne diese Adresse auf deinem Handy:</p>
       <p class="url">${esc(info ? info.joinUrl : '')}</p>
-      <p>${S.players.length} Spieler sind angemeldet.</p>
-      <div class="names">${S.players.map(p => `<span class="name ${p.online ? '' : 'off'}">${esc(p.name)}</span>`).join('')}</div>
+      <p>${S.players.length} Spieler sind angemeldet. Tippe auf einen Namen, um ihn zu entfernen.</p>
+      <div class="names">${S.players.map(p => `<span class="name kick ${p.online ? '' : 'off'}" data-do="kick" data-id="${p.id}" data-name="${esc(p.name)}">${esc(p.name)} ×</span>`).join('')}</div>
       <button data-do="teams" ${S.players.length ? '' : 'disabled'}>Gruppen Rot und Blau bilden</button> ${speechBtn}</div>
       <div class="qr">${info && info.qr ? info.qr : ''}</div></div>`;
   }
@@ -192,7 +193,8 @@ function renderHost() {
 function renderPlayer() {
   if (S.role !== 'player') {
     return `<div class="card center"><h1>Quiz 31</h1><p>Wie heißt du?</p>
-      <input id="name" maxlength="20" placeholder="Dein Name" autocomplete="off"><button data-do="join">Mitmachen</button></div>`;
+      <input id="name" maxlength="20" placeholder="Dein Name" autocomplete="off"><button data-do="join">Mitmachen</button>
+      <p class="switch">Hier nur den Namen eintippen, keine PIN.<br>Du leitest das Spiel? <a href="/leitung">Zur Anmeldung der Spielleitung</a></p></div>`;
   }
   const team = S.me.team !== null && S.teams[S.me.team] ? S.teams[S.me.team] : null;
   const head = `<div class="phead" style="background:${team ? team.color : '#444'}">${esc(S.me.name)}${team ? ' · Gruppe ' + esc(team.name) : ''}</div>`;
@@ -270,6 +272,7 @@ app.addEventListener('click', async ev => {
       case 'repeat': speak(questionText(S.question), true); break;
       case 'teams': act('teams'); break;
       case 'move': act('move', { playerId: Number(d.id), team: Number(d.team) }); break;
+      case 'kick': if (confirm(`"${d.name}" entfernen?`)) act('kick', { playerId: Number(d.id) }); break;
       case 'start': act('start', { quizId: d.id }); break;
       case 'reveal': act('reveal'); break;
       case 'next': act('next'); break;

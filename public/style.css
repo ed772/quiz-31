@@ -52,6 +52,9 @@ button.ghost { background: transparent; color: var(--ink); border: 2px solid #5b
 .names { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .name { background: var(--panel); border: 2px solid #5b6c97; border-radius: 999px; padding: 6px 14px; font-size: 1.1rem; display: inline-block; margin: 4px; }
 .name.off { opacity: .45; }
+.name.kick { cursor: pointer; }
+.switch { font-size: .95rem; color: var(--muted); margin-top: 18px; }
+.switch a { color: var(--gold); }
 .name.ok { background: #1d4a35; }
 .name.bad { background: #4a2320; }
 .teamcols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
