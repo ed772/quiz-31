@@ -88,8 +88,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .opts li{position:relative}
 .mark{position:absolute;top:-.6rem;right:-.6rem;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;color:#fff}
 .mark svg{width:1.3rem;height:1.3rem;stroke-width:3.2}
-.votes{display:flex;gap:.3rem;flex:none}
-.votes i{display:grid;place-items:center;min-width:1.9rem;height:1.9rem;padding:0 .4rem;border-radius:1rem;color:#fff;font-style:normal;font-weight:700;font-size:1.05rem}
+.opts{row-gap:1.15rem}
+.votes{position:absolute;top:-.8rem;left:1rem;display:flex;gap:.35rem}
+.votes i{padding:.1rem .7rem;border-radius:.4rem;color:#fff;font-style:normal;font-weight:700;font-size:1rem;line-height:1.4;text-transform:uppercase;letter-spacing:.04em}
 .opts u{text-decoration:none;font-size:.8em;color:var(--soft);font-variant-numeric:tabular-nums}
 .letters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
 .letters span{width:1.5em;height:1.7em;display:grid;place-items:center;background:var(--paper);border:1px solid var(--rule);border-radius:.4rem;font-size:2.6rem;font-weight:700}

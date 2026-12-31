@@ -202,11 +202,13 @@ function winnerBox(w, win, tie, sub) {
   const t = w === null ? null : S.teams[w];
   return `<div class="winner" style="background:${t ? t.color : NIGHT}"><h2 class="big">${esc(t ? win(t) : tie)}</h2><p>${esc(sub)}</p></div>`;
 }
-// Kleine Kreise in Rot und Blau: so viele aus jeder Gruppe haben diese Antwort gewählt.
+// Schild „Rot“ oder „Blau“ an der Antwort, die die Gruppe gewählt hat. Eine Zahl kommt nur dazu,
+// wenn mehrere aus einer Gruppe dieselbe Antwort gewählt haben. Üblich ist ein Handy pro Gruppe.
 function votes(i) {
   if (!S.given) return '';
-  return `<span class="votes">${S.teams.map(t => { const n = S.given.filter(g => g.team === t.id && g.value === i).length; return n ? `<i style="background:${t.color}" title="${esc(t.name)}">${n}</i>` : ''; }).join('')}</span>`;
+  return `<span class="votes">${S.teams.map(t => { const n = S.given.filter(g => g.team === t.id && g.value === i).length; return n ? `<i style="background:${t.color}">${esc(t.name)}${n > 1 ? ` ${n}` : ''}</i>` : ''; }).join('')}</span>`;
 }
+const teamSize = id => S.players.filter(p => p.team === id).length;
 const letterOf = (q, pick) => ABC[q.elemente.findIndex(pick)] || '?';
 function givenText(q, g) {
   if (q.typ === 'auswahl') return ABC[g.value];
@@ -220,7 +222,7 @@ const verdict = g => g.quality === null ? '' : g.quality === 1 ? 'ok' : g.qualit
 function givenChips(q) {
   if (!S.given || q.typ === 'auswahl' || q.typ === 'wahrfalsch') return '';
   if (!S.given.length) return '<div class="chips"><span class="chip">Niemand hat geantwortet.</span></div>';
-  return `<div class="chips">${S.given.map(g => `<span class="chip ${verdict(g)}" style="border-color:${S.teams[g.team] ? S.teams[g.team].color : '#888'}">${esc(g.name)}: ${esc(givenText(q, g))}</span>`).join('')}</div>`;
+  return `<div class="chips">${S.given.map(g => `<span class="chip ${verdict(g)}" style="border-color:${S.teams[g.team] ? S.teams[g.team].color : '#888'}">${esc(S.teams[g.team] && teamSize(g.team) === 1 ? S.teams[g.team].name : g.name)}: ${esc(givenText(q, g))}</span>`).join('')}</div>`;
 }
 function questionBody(q, solved) {
   let h = '';
@@ -315,7 +317,7 @@ function hostSheet() {
     const pic = picFor(q);
     const left = S.phase === 'frage' ? `<span>${S.answered} von ${S.players.length} haben geantwortet</span>`
       : S.phase === 'gesperrt' ? `<span>Die Antworten sind eingeloggt: ${S.answered} von ${S.players.length}</span>`
-      : `<span class="gain">${S.result.teams.map(r => `<span style="color:${S.teams[r.id].ink}">${esc(S.teams[r.id].name)}: ${r.right} von ${r.size} richtig, +${r.points} Punkte</span>`).join('')}</span>`;
+      : `<span class="gain">${S.result.teams.map(r => `<span style="color:${S.teams[r.id].ink}">${esc(S.teams[r.id].name)}: ${r.size > 1 ? `${r.right} von ${r.size} richtig, ` : ''}+${r.points} Punkte</span>`).join('')}</span>`;
     const button = S.phase === 'frage' ? '<button class="btn primary" data-do="lock">Antworten einloggen</button>'
       : S.phase === 'gesperrt' ? '<button class="btn primary" data-do="reveal">Antwort auflösen</button>'
       : `<button class="btn primary" data-do="next">${q.nr >= q.von ? 'Runde auswerten' : 'Nächste Aufgabe'}</button>`;
