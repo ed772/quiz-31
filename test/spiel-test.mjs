@@ -81,7 +81,14 @@ for (const datei of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort())
       check(r.ok, `Antwort von ${names[k]} bei Frage ${i + 1}: ${r.error || ''}`);
     }
     s = await stand(host);
-    check(s.phase === 'aufloesung', `Frage ${i + 1}: Auflösung kommt, wenn alle geantwortet haben`);
+    check(s.phase === 'frage' && s.answered === 4, `Frage ${i + 1}: Nach allen Antworten löst nichts von selbst auf`);
+    await post('/api/action', { token: host, type: 'lock' });
+    s = await stand(host);
+    check(s.phase === 'gesperrt' && s.given.length === 4 && s.question.loesung === undefined, `Frage ${i + 1}: eingeloggt, Antworten sichtbar, Lösung noch nicht`);
+    check(!(await post('/api/action', { token: spieler[0], type: 'answer', value: richtig })).ok, `Frage ${i + 1}: nach dem Einloggen keine Antwort mehr`);
+    await post('/api/action', { token: host, type: 'reveal' });
+    s = await stand(host);
+    check(s.phase === 'aufloesung' && s.given.every(g => g.quality !== null), `Frage ${i + 1}: Auflösung nach dem Knopf der Leitung`);
     const rot = s.result.teams[0], blau = s.result.teams[1];
     check(rot.right === 2 && rot.points === 100, `Frage ${i + 1} (${f.typ}): Rot richtig, Punkte ${rot.points}`);
     check(blau.right === 0 && blau.points < 60, `Frage ${i + 1} (${f.typ}): Blau falsch, Punkte ${blau.points}`);

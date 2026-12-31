@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 :root{--ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --night:#101a3a;--cream:#fff6df;--paper:#fffdf5;--ink:#1d1a14;--soft:#6b6252;--rule:#dccfae;
-  --gold:#f2b632;--good:#0f7f5b;--onnight:#f4efe1;--dim:#b9bdd0}
+  --gold:#f2b632;--good:#0a9a4c;--goodbg:rgba(18,184,92,.22);--wrong:#e0102c;--wrongbg:rgba(224,16,44,.16);--onnight:#f4efe1;--dim:#b9bdd0}
 html{font-size:17px;-webkit-text-size-adjust:100%}
 /* Leitung: Die ganze Seite wächst mit dem Bildschirm, damit sie am Beamer groß ist. */
 html.host{font-size:clamp(11px,min(1.356vw,2dvh),30px)}
@@ -43,6 +43,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mini{width:2.1rem;height:2.1rem;display:grid;place-items:center;color:var(--dim);background:none;border:0;border-radius:.4rem;padding:0}
 .mini .ic{width:1.05rem;height:1.05rem}
 .tick{color:var(--gold);display:grid;padding-right:.6rem}
+.val{font-weight:700;font-size:.95rem;max-width:5.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res{display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;color:#fff;margin-right:.45rem;flex:none}
+.res svg{width:1rem;height:1rem;stroke-width:3}
+.res.ok{background:#12b85c}.res.part{background:var(--gold);color:var(--night)}.res.bad{background:var(--wrong)}
 .wait{color:var(--dim);font-size:.85rem;padding-right:.6rem}
 .people hr{border:0;border-top:1px solid rgba(244,239,225,.28);margin:.9rem 0;width:100%}
 .mix{margin-top:auto;justify-content:center;flex:none}
@@ -73,8 +77,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .opts.one li{padding:.6rem 1.2rem;font-size:1.2rem}
 .opts b{font-weight:700;color:var(--soft);min-width:.9em;flex:none}
 .opts li span{flex:1}
-.opts li.right{border-color:var(--good);box-shadow:inset 0 0 0 .14rem var(--good);font-weight:600}
-.opts li.dim{opacity:.5}
+.opts li{align-items:center}
+.opts li.right{background:var(--goodbg);border-color:var(--good);box-shadow:inset 0 0 0 .22rem var(--good);font-weight:700}
+.opts li.right b{color:var(--good)}
+.opts li.right .mark{background:var(--good)}
+.opts li.wrong{background:var(--wrongbg);border-color:var(--wrong);box-shadow:inset 0 0 0 .22rem var(--wrong)}
+.opts li.wrong b{color:var(--wrong)}
+.opts li.wrong .mark{background:var(--wrong)}
+.opts li.dim{opacity:.45}
+.opts li{position:relative}
+.mark{position:absolute;top:-.6rem;right:-.6rem;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;color:#fff}
+.mark svg{width:1.3rem;height:1.3rem;stroke-width:3.2}
+.votes{display:flex;gap:.3rem;flex:none}
+.votes i{display:grid;place-items:center;min-width:1.9rem;height:1.9rem;padding:0 .4rem;border-radius:1rem;color:#fff;font-style:normal;font-weight:700;font-size:1.05rem}
 .opts u{text-decoration:none;font-size:.8em;color:var(--soft);font-variant-numeric:tabular-nums}
 .letters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
 .letters span{width:1.5em;height:1.7em;display:grid;place-items:center;background:var(--paper);border:1px solid var(--rule);border-radius:.4rem;font-size:2.6rem;font-weight:700}
@@ -82,8 +97,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .explain{font-size:1.25rem;margin:1rem 0 0;max-width:44rem}
 .ref{color:var(--soft);margin:.3rem 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.chip{border:.14rem solid;border-radius:.5rem;padding:.25rem .7rem;background:var(--paper);opacity:.75}
-.chip.ok{opacity:1;font-weight:600}
+.chip{border:.2rem solid var(--rule);border-radius:.5rem;padding:.3rem .8rem;background:var(--paper);font-size:1.15rem;font-weight:600}
+.chip.ok{background:#bfeccf}.chip.ok::before{content:'\2713\00a0';color:var(--good);font-weight:700}
+.chip.part{background:#fbe3a6}
+.chip.bad{background:#fbc9cf}.chip.bad::before{content:'\2717\00a0';color:var(--wrong);font-weight:700}
 .gain{display:flex;flex-direction:column;gap:.15rem;font-weight:600}
 .actions{display:flex;align-items:center;gap:.8rem;margin-top:auto;padding-top:1.4rem;color:var(--soft)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.1rem;padding:0 1.6rem;border-radius:.6rem;border:1px solid transparent;font-weight:600;font-size:1.05rem;white-space:nowrap;flex:none}
@@ -115,11 +132,6 @@ input,select{width:100%;min-height:3.1rem;padding:0 1rem;border-radius:.6rem;bor
 .modal{background:var(--cream);color:var(--ink);border-radius:.8rem;padding:1.8rem 2rem 1.6rem;width:min(32rem,100%);box-shadow:0 1rem 3rem rgba(0,0,0,.45)}
 .modal h2{margin:0 0 .5rem;font-size:1.5rem;font-weight:700}
 .modal p{margin:0;font-size:1.1rem}
-.pop{position:fixed;right:1.6rem;top:4.2rem;width:21rem;max-width:calc(100vw - 2rem);z-index:51;background:var(--cream);color:var(--ink);border-radius:.8rem;padding:1.2rem;box-shadow:0 1rem 3rem rgba(0,0,0,.45);display:flex;flex-direction:column;gap:.7rem}
-.prow{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:1.05rem}
-.prow input{width:1.5rem;min-height:1.5rem;height:1.5rem;padding:0;accent-color:var(--night)}
-.plabel{font-size:.9rem;color:var(--soft);margin-bottom:-.4rem}
-.hint{margin:0;font-size:.88rem;color:var(--soft)}
 .toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:.8rem 1.2rem;border-radius:.6rem;z-index:60;max-width:calc(100vw - 2rem);box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4)}
 
 /* ---------- Konfetti ---------- */
@@ -137,7 +149,11 @@ html.player .gate{background:var(--night)}
 .pbody{padding:1.2rem;display:flex;flex-direction:column;gap:.9rem;flex:1}
 .pbody p{margin:0}
 .pbody .big{font-size:1.5rem;max-width:none;min-height:0;margin:0}
-.pbody .big.good{color:var(--good)}
+.verdict{border-radius:.7rem;padding:1.1rem 1rem;text-align:center;border:.2rem solid var(--rule);background:var(--paper)}
+.verdict.ok{background:var(--goodbg);border-color:var(--good);color:#06733a}
+.verdict.part{background:rgba(242,182,50,.3);border-color:var(--gold)}
+.verdict.bad{background:var(--wrongbg);border-color:var(--wrong);color:#b00c22}
+.pbody .verdict .big{font-size:1.9rem}
 .pbody .kind{font-size:1rem;margin:0}
 .count{color:var(--soft);font-size:.9rem}
 .popts{display:flex;flex-direction:column;gap:.6rem}

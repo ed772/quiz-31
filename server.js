@@ -61,7 +61,7 @@ const quizzes = loadQuizzes();
 
 // ---------- Spielstand ----------
 const state = {
-  phase: 'lobby',        // lobby (Startseite) | frage | aufloesung | runde | ende
+  phase: 'lobby',        // lobby (Startseite) | frage | gesperrt (Antworten eingeloggt) | aufloesung | runde | ende
   roundScores: [],       // roundScores[runde][team] = Punkte
   players: new Map(),    // token -> {id, name, team, online, score}
   teams: [],             // {id, name, color, score}
@@ -109,7 +109,7 @@ function smallestTeam() {
   return counts.indexOf(Math.min(...counts));
 }
 
-// Eine Frage hat keine Zeit. Sie bleibt offen, bis alle geantwortet haben oder die Leitung auflöst.
+// Eine Frage hat keine Zeit. Die Leitung loggt die Antworten ein und löst danach auf. Nichts geschieht von selbst.
 function startQuestion(index) {
   state.index = index;
   state.answers = new Map();
@@ -124,7 +124,7 @@ function startQuestion(index) {
 // damit kleine und große Teams gleiche Chancen haben. Tempo zählt nicht.
 function reveal() {
   const q = question();
-  if (!q || state.phase !== 'frage') return;
+  if (!q || (state.phase !== 'frage' && state.phase !== 'gesperrt')) return;
   const perPlayer = new Map();
   let target = null;
   if (q.typ === 'schaetzen') {
@@ -221,10 +221,12 @@ function view(token) {
   if (isHost) {
     v.players = playerList().map(p => ({ id: p.id, name: p.name, team: p.team, online: p.online, score: p.score }));
     v.quizzes = quizzes.map(z => ({ id: z.id, titel: z.titel, untertitel: z.untertitel || '', anzahl: z.fragen.length, runden: z.runden.map(r => r.titel) }));
-    v.typed = (q && (state.phase === 'aufloesung') && ['text', 'dreher', 'schaetzen'].includes(q.typ))
-      ? [...state.answers.entries()].map(([pid, a]) => {
-          const p = playerList().find(x => x.id === pid);
-          return { name: p ? p.name : '?', team: p ? p.team : null, value: String(a.value).slice(0, 30), ok: (state.result.perPlayer[pid] || {}).quality === 1 };
+    // Wer hat was geantwortet? Sichtbar erst, wenn die Antworten eingeloggt sind.
+    v.given = (q && (state.phase === 'gesperrt' || state.phase === 'aufloesung'))
+      ? playerList().filter(p => state.answers.has(p.id)).map(p => {
+          const a = state.answers.get(p.id);
+          const r = state.phase === 'aufloesung' && state.result ? state.result.perPlayer[p.id] : null;
+          return { id: p.id, name: p.name, team: p.team, value: typeof a.value === 'string' ? a.value.slice(0, 30) : a.value, quality: r ? r.quality : null };
         }) : [];
     v.answeredIds = [...state.answers.keys()];
   }
@@ -265,10 +267,11 @@ function hostAction(a) {
       startQuestion(0);
       break;
     }
+    case 'lock': if (state.phase === 'frage') state.phase = 'gesperrt'; break;   // Antworten einloggen
     case 'reveal': reveal(); break;
     case 'next': {
       // Nach der letzten Frage einer Runde kommt zuerst der Rundensieger, dann die nächste Runde.
-      if (!quiz() || state.phase === 'frage') break;
+      if (!quiz() || state.phase === 'frage' || state.phase === 'gesperrt') break;
       const fragen = quiz().fragen;
       const last = state.index + 1 >= fragen.length;
       const roundEnds = last || fragen[state.index + 1].runde !== fragen[state.index].runde;
@@ -286,12 +289,11 @@ function hostAction(a) {
 
 function playerAnswer(p, value) {
   const q = question();
+  if (state.phase === 'gesperrt') return 'Die Antworten sind schon eingeloggt';
   if (state.phase !== 'frage' || !q) return 'Gerade läuft keine Frage';
   if (state.answers.has(p.id)) return 'Antwort ist schon abgegeben';
   if (q.typ === 'schaetzen' && !Number.isFinite(Number(value))) return 'Bitte eine Zahl eingeben';
   state.answers.set(p.id, { value, ms: Date.now() - state.startedAt });
-  const active = playerList().filter(x => x.online && x.team != null);
-  if (active.length && active.every(x => state.answers.has(x.id))) reveal();
   return null;
 }
 

@@ -11,12 +11,11 @@ let S = null;            // letzter Stand vom Server
 let lastKey = '';
 let info = null;         // Adresse und QR-Code (nur Leitung)
 let order = [];          // Reihenfolge-Aufgabe: bisher angetippte Elemente
-let spoken = '';
+let sounded = '';
 let celebrated = '';
-let speechOn = localStorage.getItem('quiz31_vorlesen') !== 'aus';
 let es = null;
 // Was nur dieses Gerät betrifft: Spalte sichtbar, gewähltes Quiz, offene Fenster.
-const ui = { side: localStorage.getItem('quiz31_spalte') !== 'zu', quiz: null, voice: false, ask: null };
+const ui = { side: localStorage.getItem('quiz31_spalte') !== 'zu', quiz: null, ask: null };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => Number(n || 0).toLocaleString('de-DE');
@@ -26,7 +25,6 @@ const GOLD = '#f2b632', CREAM = '#fff6df', NIGHT = '#101a3a';
 const ICONS = {
   panel: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  vol: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
   reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
   shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
   swap: '<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/>',
@@ -95,32 +93,8 @@ function picFor(q) {
   return `<svg class="pic" viewBox="0 0 300 220" role="img" aria-label="Zeichnung: ${esc(p[1])}">${p[3] ? `<circle cx="205" cy="96" r="64" fill="${GOLD}"/>` : ''}<g fill="${NIGHT}" stroke="${NIGHT}" stroke-linecap="round" stroke-linejoin="round">${p[2]}${p[4] || HOURGLASS}</g></svg>`;
 }
 
-// ---------- Vorlesen ----------
-// Der Browser liest mit den Stimmen des Geräts. Gute Frauenstimmen stehen vorn, Roboter-Stimmen hinten.
-const V_GOOD = /premium|enhanced|erweitert|natural|neural|online/i;
-const V_WOMAN = /anna|petra|helena|katja|marlene|vicki|hedda|seraphina|amala|elke|gisela|klara|lena|louisa|maja|tanja|google deutsch/i;
-const V_MAN = /markus|yannick|viktor|martin|stefan|conrad|killian|florian|hans|ralf|bernd|christoph|kasper|klaus/i;
-const V_ROBOT = /eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|compact|espeak/i;
-function voices() {
-  if (!('speechSynthesis' in window)) return [];
-  const score = v => (V_GOOD.test(v.name) ? 4 : 0) + (V_WOMAN.test(v.name) ? 3 : 0) - (V_MAN.test(v.name) ? 3 : 0) - (V_ROBOT.test(v.name) ? 6 : 0) + (v.lang === 'de-DE' ? 1 : 0);
-  return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('de')).sort((a, b) => score(b) - score(a));
-}
-function voice() {
-  const list = voices(), saved = localStorage.getItem('quiz31_stimme');
-  return list.find(v => v.voiceURI === saved) || list[0] || null;
-}
-function speak(text, force) {
-  if (!('speechSynthesis' in window) || (!speechOn && !force)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'de-DE'; u.rate = 0.95; u.pitch = 1.05;
-  const v = voice(); if (v) { u.voice = v; u.lang = v.lang; }
-  speechSynthesis.speak(u);
-}
-
-// ---------- Töne für die Sieger-Seite ----------
-// Fanfare, Applaus und Pfiffe werden im Browser erzeugt. Es gibt keine Tondatei.
+// ---------- Töne ----------
+// Alle Töne werden im Browser erzeugt. Es gibt keine Tondatei. Vorgelesen wird nichts.
 let audio = null;
 function note(freq, t, dur, vol = 0.11) {
   const o = audio.createOscillator(), g = audio.createGain(), f = audio.createBiquadFilter();
@@ -157,13 +131,24 @@ function cheer() {
   applause(t + 0.5, 9);
   [1.4, 2.9, 4.6].forEach(d => whistle(t + d));
 }
-// iPad und iPhone erlauben Sprache und Töne erst nach einem Fingertipp. Der erste Tipp schaltet beides frei.
-let unlocked = false;
+function ping(freq, t, dur, vol = 0.2, type = 'triangle') {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+// Kurze Töne am Gerät der Leitung: Antworten eingeloggt, jemand hat recht, niemand hat recht.
+function sound(kind) {
+  if (!audio || audio.state !== 'running') return;
+  const t = audio.currentTime + 0.03;
+  if (kind === 'lock') { ping(520, t, 0.1, 0.16, 'square'); ping(390, t + 0.11, 0.16, 0.16, 'square'); }
+  if (kind === 'right') [784, 988, 1175, 1568].forEach((f, i) => ping(f, t + i * 0.09, 0.6));
+  if (kind === 'wrong') { ping(311, t, 0.35, 0.12, 'sawtooth'); ping(233, t + 0.24, 0.55, 0.12, 'sawtooth'); }
+}
+// iPad und iPhone erlauben Töne erst nach einem Fingertipp. Jeder Tipp der Leitung schaltet sie frei.
 document.addEventListener('click', () => {
-  if (HOST) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch { /* ohne Ton */ } }
-  if (unlocked || !('speechSynthesis' in window)) return;
-  unlocked = true;
-  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+  if (!HOST) return;
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch { /* ohne Ton */ }
 }, true);
 
 function confetti(colors) {
@@ -175,29 +160,19 @@ function confetti(colors) {
   fx.innerHTML = h;
 }
 
-function questionText(q) {
-  let t = q.frage;
-  if (q.typ === 'auswahl') t += ' ' + q.optionen.map((o, i) => `${ABC[i]}: ${o}.`).join(' ');
-  if (q.typ === 'wahrfalsch') t = 'Wahr oder falsch? ' + t;
-  if (q.typ === 'dreher') t += ' Die Buchstaben sind: ' + [...q.buchstaben].join(', ') + '.';
-  if (q.typ === 'reihenfolge') t += ' ' + q.elemente.map(e => e.text).join('. ') + '.';
-  return t;
-}
 function solutionText(q) {
   if (q.typ === 'auswahl' || q.typ === 'wahrfalsch') return q.optionen[q.loesung];
   if (q.typ === 'reihenfolge') return q.loesung.join(' → ');
   if (q.typ === 'schaetzen') return `${q.loesung} ${q.einheit || ''}`.trim();
   return String(q.loesung);
 }
-function autoSpeak() {
+function autoSound() {
   if (!HOST || !S || !S.question) return;
   const id = `${S.quiz && S.quiz.id}/${S.index}/${S.phase}`;
-  if (id === spoken) return;
-  spoken = id;
-  if (S.phase === 'frage') speak(questionText(S.question));
-  else if (S.phase === 'aufloesung') speak(`Die richtige Antwort ist: ${solutionText(S.question)}. ${S.question.erklaerung || ''}`);
-  else if (S.phase === 'runde') speak(roundWinnerText(S.question.runde));
-  else if (S.phase === 'ende') setTimeout(() => speak(finalText()), 1700);   // erst die Fanfare, dann die Stimme
+  if (id === sounded) return;
+  sounded = id;
+  if (S.phase === 'gesperrt') sound('lock');
+  else if (S.phase === 'aufloesung') sound((S.given || []).some(g => g.quality === 1) ? 'right' : 'wrong');
 }
 function celebrate() {
   const id = S.phase === 'ende' && S.quiz ? S.quiz.id : '';
@@ -214,14 +189,6 @@ function winner(scores) {
   if (!scores || scores[0] === scores[1]) return null;
   return scores[0] > scores[1] ? 0 : 1;
 }
-function roundWinnerText(r) {
-  const w = winner(S.roundScores[r]);
-  return w === null ? `Runde ${r + 1} endet unentschieden.` : `Runde ${r + 1} gewinnt die Gruppe ${S.teams[w].name}.`;
-}
-function finalText() {
-  const w = winner(S.teams.map(t => t.score));
-  return w === null ? 'Das Spiel endet unentschieden.' : `Gesamtsieger ist die Gruppe ${S.teams[w].name}. Herzlichen Glückwunsch!`;
-}
 function roundTable() {
   const rows = (S.quiz ? S.quiz.runden : []).map((titel, r) => {
     const sc = S.roundScores[r];
@@ -235,19 +202,44 @@ function winnerBox(w, win, tie, sub) {
   const t = w === null ? null : S.teams[w];
   return `<div class="winner" style="background:${t ? t.color : NIGHT}"><h2 class="big">${esc(t ? win(t) : tie)}</h2><p>${esc(sub)}</p></div>`;
 }
+// Kleine Kreise in Rot und Blau: so viele aus jeder Gruppe haben diese Antwort gewählt.
+function votes(i) {
+  if (!S.given) return '';
+  return `<span class="votes">${S.teams.map(t => { const n = S.given.filter(g => g.team === t.id && g.value === i).length; return n ? `<i style="background:${t.color}" title="${esc(t.name)}">${n}</i>` : ''; }).join('')}</span>`;
+}
+const letterOf = (q, pick) => ABC[q.elemente.findIndex(pick)] || '?';
+function givenText(q, g) {
+  if (q.typ === 'auswahl') return ABC[g.value];
+  if (q.typ === 'wahrfalsch') return q.optionen[g.value];
+  if (q.typ === 'reihenfolge') return (Array.isArray(g.value) ? g.value : []).map(id => letterOf(q, e => e.id === id)).join(' ');
+  if (q.typ === 'schaetzen') return `${g.value} ${q.einheit || ''}`.trim();
+  return String(g.value);
+}
+const verdict = g => g.quality === null ? '' : g.quality === 1 ? 'ok' : g.quality > 0 ? 'part' : 'bad';
+// Getippte Antworten als Kärtchen: Rand in der Farbe der Gruppe, nach der Auflösung grün oder rot gefüllt.
+function givenChips(q) {
+  if (!S.given || q.typ === 'auswahl' || q.typ === 'wahrfalsch') return '';
+  if (!S.given.length) return '<div class="chips"><span class="chip">Niemand hat geantwortet.</span></div>';
+  return `<div class="chips">${S.given.map(g => `<span class="chip ${verdict(g)}" style="border-color:${S.teams[g.team] ? S.teams[g.team].color : '#888'}">${esc(g.name)}: ${esc(givenText(q, g))}</span>`).join('')}</div>`;
+}
 function questionBody(q, solved) {
   let h = '';
   if (q.typ === 'dreher') h += `<div class="letters">${[...q.buchstaben].map(c => `<span>${esc(c)}</span>`).join('')}</div>`;
   if (q.typ === 'auswahl' || q.typ === 'wahrfalsch') {
-    h += `<ol class="opts">${q.optionen.map((o, i) => `<li class="${solved && i === q.loesung ? 'right' : ''} ${solved && i !== q.loesung ? 'dim' : ''}">${q.typ === 'auswahl' ? `<b>${ABC[i]}</b>` : ''}<span>${esc(o)}</span>${solved && S.result ? `<u>${S.result.counts[i] || 0}</u>` : ''}</li>`).join('')}</ol>`;
+    const chosen = new Set((S.given || []).map(g => g.value));
+    h += `<ol class="opts">${q.optionen.map((o, i) => {
+      const cls = !solved ? '' : i === q.loesung ? 'right' : chosen.has(i) ? 'wrong' : 'dim';
+      return `<li class="${cls}">${q.typ === 'auswahl' ? `<b>${ABC[i]}</b>` : ''}<span>${esc(o)}</span>${votes(i)}${cls === 'right' ? `<em class="mark">${ic('check')}</em>` : cls === 'wrong' ? `<em class="mark">${ic('x')}</em>` : ''}</li>`;
+    }).join('')}</ol>`;
   }
-  if (q.typ === 'reihenfolge' && !solved) h += `<ol class="opts">${q.elemente.map(e => `<li><span>${esc(e.text)}</span></li>`).join('')}</ol>`;
+  if (q.typ === 'reihenfolge' && !solved) h += `<ol class="opts">${q.elemente.map((e, i) => `<li><b>${ABC[i]}</b><span>${esc(e.text)}</span></li>`).join('')}</ol>`;
   if (solved) {
-    if (q.typ === 'reihenfolge') h += `<ol class="opts one">${q.loesung.map((e, i) => `<li class="right"><b>${i + 1}</b><span>${esc(e)}</span></li>`).join('')}</ol>`;
+    if (q.typ === 'reihenfolge') h += `<ol class="opts one">${q.loesung.map(e => `<li class="right"><b>${letterOf(q, x => x.text === e)}</b><span>${esc(e)}</span></li>`).join('')}</ol>`;
     else if (!['auswahl', 'wahrfalsch'].includes(q.typ)) h += `<div class="solution">${esc(solutionText(q))}</div>`;
     if (q.erklaerung) h += `<p class="explain">${esc(q.erklaerung)}</p>`;
     if (q.stelle) h += `<p class="ref">${esc(q.stelle)}</p>`;
   }
+  if (HOST) h += givenChips(q);
   return h;
 }
 const sizeOf = q => q.frage.length > 110 ? 'xlong' : q.frage.length > 60 ? 'long' : '';
@@ -270,7 +262,6 @@ function hostBar() {
     <button class="tool" data-do="side">${ic('panel')}<span>Kandidaten ${ui.side ? 'ausblenden' : 'einblenden'}</span></button>
     <h1 class="title">Quiz 31<span>${S.quiz ? esc(S.quiz.titel) : 'Bibelquiz'}</span></h1>
     <div class="scope">
-      <button class="tool" data-do="voice">${ic('vol')}<span>Stimme wählen</span></button>
       <button class="tool" data-do="reset">${ic('reset')}<span>Spiel zurücksetzen</span></button>
     </div>
   </header>`;
@@ -281,7 +272,18 @@ function hostTools() {
   }
   const q = S.question, end = S.phase === 'ende';
   const tabs = S.quiz.runden.map((t, i) => `<span class="tab" aria-selected="${!end && q && q.runde === i}">Runde ${i + 1}: ${esc(t)}</span>`).join('');
-  return `<nav class="tools">${tabs}${end ? '<span class="tab" aria-selected="true">Ergebnis</span>' : ''}<span class="grow"></span>${q && (S.phase === 'frage' || S.phase === 'aufloesung') ? `<span class="lead">Aufgabe ${q.nr} von ${q.von}</span>` : ''}</nav>`;
+  return `<nav class="tools">${tabs}${end ? '<span class="tab" aria-selected="true">Ergebnis</span>' : ''}<span class="grow"></span>${q && ['frage', 'gesperrt', 'aufloesung'].includes(S.phase) ? `<span class="lead">Aufgabe ${q.nr} von ${q.von}</span>` : ''}</nav>`;
+}
+// Zeile eines Kandidaten in der Spalte: hat geantwortet, was geantwortet, richtig oder falsch.
+function playerState(p, done) {
+  if (S.phase === 'frage') return done.has(p.id) ? `<span class="tick">${ic('check')}</span>` : '<span class="wait">wartet</span>';
+  if (S.phase !== 'gesperrt' && S.phase !== 'aufloesung') return '';
+  const g = (S.given || []).find(x => x.id === p.id), q = S.question;
+  if (!g) return '<span class="wait">keine Antwort</span>';
+  const short = q.typ === 'auswahl' || q.typ === 'wahrfalsch' ? `<span class="val">${esc(givenText(q, g))}</span>` : '';
+  const v = verdict(g);
+  if (v) return `${short}<span class="res ${v}">${ic(v === 'bad' ? 'x' : 'check')}</span>`;
+  return short || `<span class="tick">${ic('check')}</span>`;
 }
 function hostPeople() {
   const lobby = S.phase === 'lobby';
@@ -291,7 +293,7 @@ function hostPeople() {
     return `<section class="team"><h3 style="background:${t.color}"><span>${esc(t.name)}</span><b>${lobby ? list.length : fmt(t.score) + ' Punkte'}</b></h3>
       <ul>${list.map(p => `<li class="${p.online ? '' : 'off'}"><span class="pn">${esc(p.name)}</span>${lobby
         ? `<button class="mini" data-do="move" data-id="${p.id}" data-team="${1 - t.id}" title="In die andere Gruppe" aria-label="${esc(p.name)} in die andere Gruppe">${ic('swap')}</button><button class="mini" data-do="kick" data-id="${p.id}" data-name="${esc(p.name)}" title="Entfernen" aria-label="${esc(p.name)} entfernen">${ic('x')}</button>`
-        : S.phase === 'frage' ? (done.has(p.id) ? `<span class="tick">${ic('check')}</span>` : '<span class="wait">wartet</span>') : ''}</li>`).join('') || '<li class="empty">noch niemand</li>'}</ul></section>`;
+        : playerState(p, done)}</li>`).join('') || '<li class="empty">noch niemand</li>'}</ul></section>`;
   };
   return `<aside class="people"><h2>Kandidaten<span>${S.players.length}</span></h2>
     ${team(S.teams[0])}<hr>${team(S.teams[1])}
@@ -309,19 +311,16 @@ function hostSheet() {
         <button class="btn primary" data-do="start" data-id="${esc(z.id)}" ${S.players.length ? '' : 'disabled'}>Quiz starten</button></div>
       ${S.players.length ? '' : '<p class="note">Das Quiz startet erst, wenn ein Kandidat angemeldet ist.</p>'}</main>`;
   }
-  if (S.phase === 'frage') {
+  if (S.phase === 'frage' || S.phase === 'gesperrt' || S.phase === 'aufloesung') {
     const pic = picFor(q);
-    return `<main class="sheet ${pic ? 'haspic' : ''}">${pic}${questionTitle(q)}${questionBody(q, false)}
-      <div class="actions"><span>${S.answered} von ${S.players.length} haben geantwortet</span><span class="grow"></span>
-      <button class="btn ghost" data-do="repeat">${ic('vol')}<span>Frage vorlesen</span></button><button class="btn primary" data-do="reveal">Antwort auflösen</button></div></main>`;
-  }
-  if (S.phase === 'aufloesung') {
-    const pic = picFor(q);
-    const typed = (S.typed || []).map(a => `<span class="chip ${a.ok ? 'ok' : ''}" style="border-color:${a.team !== null ? S.teams[a.team].color : '#888'}">${esc(a.name)}: ${esc(a.value)}</span>`).join('');
-    return `<main class="sheet ${pic ? 'haspic' : ''}">${pic}${questionTitle(q)}${questionBody(q, true)}
-      ${typed ? `<div class="chips">${typed}</div>` : ''}
-      <div class="actions"><span class="gain">${S.result.teams.map(r => `<span style="color:${S.teams[r.id].ink}">${esc(S.teams[r.id].name)}: ${r.right} von ${r.size} richtig, +${r.points} Punkte</span>`).join('')}</span><span class="grow"></span>
-      <button class="btn primary" data-do="next">${q.nr >= q.von ? 'Runde auswerten' : 'Nächste Aufgabe'}</button></div></main>`;
+    const left = S.phase === 'frage' ? `<span>${S.answered} von ${S.players.length} haben geantwortet</span>`
+      : S.phase === 'gesperrt' ? `<span>Die Antworten sind eingeloggt: ${S.answered} von ${S.players.length}</span>`
+      : `<span class="gain">${S.result.teams.map(r => `<span style="color:${S.teams[r.id].ink}">${esc(S.teams[r.id].name)}: ${r.right} von ${r.size} richtig, +${r.points} Punkte</span>`).join('')}</span>`;
+    const button = S.phase === 'frage' ? '<button class="btn primary" data-do="lock">Antworten einloggen</button>'
+      : S.phase === 'gesperrt' ? '<button class="btn primary" data-do="reveal">Antwort auflösen</button>'
+      : `<button class="btn primary" data-do="next">${q.nr >= q.von ? 'Runde auswerten' : 'Nächste Aufgabe'}</button>`;
+    return `<main class="sheet ${pic ? 'haspic' : ''}">${pic}${questionTitle(q)}${questionBody(q, S.phase === 'aufloesung')}
+      <div class="actions">${left}<span class="grow"></span>${button}</div></main>`;
   }
   if (S.phase === 'runde') {
     const r = q.runde, sc = S.roundScores[r], last = r + 1 >= S.quiz.runden.length;
@@ -345,20 +344,11 @@ function renderHost() {
   return `<div class="ui ${ui.side ? '' : 'noside'}">${SPRINKLE}${hostBar()}${hostTools()}<div class="work">${ui.side ? hostPeople() : ''}${hostSheet()}</div></div>`;
 }
 
-// Fenster über der Seite: Rückfrage oder Stimme. Sie werden getrennt gezeichnet, damit ein neuer Spielstand sie nicht schließt.
+// Fenster über der Seite: die Rückfrage. Sie wird getrennt gezeichnet, damit ein neuer Spielstand sie nicht schließt.
 function renderLayer() {
   if (ui.ask) {
     layer.innerHTML = `<div class="shade"><div class="modal" role="dialog" aria-modal="true"><h2>${esc(ui.ask.title)}</h2><p>${esc(ui.ask.text)}</p>
       <div class="actions"><span class="grow"></span><button class="btn ghost" data-do="askno">Abbrechen</button><button class="btn primary" data-do="askyes">${esc(ui.ask.yes)}</button></div></div></div>`;
-  } else if (ui.voice) {
-    const list = voices(), cur = voice();
-    layer.innerHTML = `<div class="shade clear" data-do="voiceclose"></div><div class="pop" role="dialog" aria-label="Stimme">
-      <label class="prow"><span>Fragen vorlesen</span><input type="checkbox" id="von" ${speechOn ? 'checked' : ''}></label>
-      <label class="plabel" for="vsel">Stimme</label>
-      ${list.length ? `<select id="vsel">${list.map(v => `<option value="${esc(v.voiceURI)}" ${cur && v.voiceURI === cur.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>` : '<p class="hint">Dieses Gerät hat keine deutsche Stimme.</p>'}
-      <button class="btn primary" data-do="probe">Probe hören</button>
-      <p class="hint">Bessere Stimmen lädst du am iPad unter Einstellungen, Bedienungshilfen, Gesprochene Inhalte, Stimmen, Deutsch. Lade dort eine Stimme mit „erweitert“ oder „Premium“.</p>
-      <button class="btn ghost" data-do="voiceclose">Fenster schließen</button></div>`;
   } else layer.innerHTML = '';
 }
 
@@ -383,12 +373,14 @@ function renderPlayer() {
     else if (q.typ === 'reihenfolge') input = `<p>Tippe die Karten in der richtigen Reihenfolge an.</p><div id="order"></div><button class="btn ghost wide" data-do="orderreset">Von vorn beginnen</button><button class="btn primary wide" data-do="ordersend">Antwort abschicken</button>`;
     else input = `<input id="ans" autocomplete="off" autocapitalize="words" placeholder="${q.typ === 'dreher' ? 'Name des Buches' : 'Deine Antwort'}"><button class="btn primary wide" data-do="send">Antwort abschicken</button>`;
     return page(`<span class="count">Runde ${q.runde + 1}, Aufgabe ${q.nr} von ${q.von}</span>${questionTitle(q)}
-      ${q.typ === 'dreher' ? `<div class="letters">${[...q.buchstaben].map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}${input}`);   // Vorgelesen wird nur am Gerät der Leitung
+      ${q.typ === 'dreher' ? `<div class="letters">${[...q.buchstaben].map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}${input}`);
   }
+  if (S.phase === 'gesperrt') return page(`<h2 class="big">Antworten eingeloggt</h2><p>${S.myAnswer !== null ? 'Deine Antwort zählt.' : 'Du hast nicht geantwortet.'} Gleich kommt die Auflösung.</p>`);
   if (S.phase === 'aufloesung') {
     const r = S.myResult;
-    const verdict = !r ? 'Keine Antwort' : r.quality === 1 ? 'Richtig' : r.quality > 0 ? 'Fast richtig' : 'Leider falsch';
-    return page(`<h2 class="big ${r && r.quality === 1 ? 'good' : ''}">${verdict}</h2>
+    const kind = !r ? 'none' : r.quality === 1 ? 'ok' : r.quality > 0 ? 'part' : 'bad';
+    const word = { none: 'Keine Antwort', ok: 'Richtig', part: 'Fast richtig', bad: 'Leider falsch' }[kind];
+    return page(`<div class="verdict ${kind}"><h2 class="big">${word}</h2></div>
       <p>Richtig ist:</p><p class="solution">${esc(solutionText(q))}</p>${q.erklaerung ? `<p>${esc(q.erklaerung)}</p>` : ''}${q.stelle ? `<p class="ref">${esc(q.stelle)}</p>` : ''}${scores}`);
   }
   if (S.phase === 'runde') { const r = q.runde, sc = S.roundScores[r]; return page(`${winnerBox(winner(sc), t => `Runde ${r + 1} geht an ${t.name}`, `Runde ${r + 1} endet unentschieden`, `${fmt(sc[0])} zu ${fmt(sc[1])} Punkte`)}${scores}`); }
@@ -420,8 +412,8 @@ function render() {
     app.innerHTML = HOST ? renderHost() : renderPlayer();
     drawOrder();
   }
-  if (!loggedIn && (ui.ask || ui.voice)) { ui.ask = null; ui.voice = false; renderLayer(); }
-  autoSpeak();
+  if (!loggedIn && ui.ask) { ui.ask = null; renderLayer(); }
+  autoSound();
   celebrate();
 }
 const redraw = () => { lastKey = ''; render(); };
@@ -430,17 +422,13 @@ document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-do]');
   if (!b) return;
   const d = b.dataset;
-  const ask = (title, text, yes, run) => { ui.ask = { title, text, yes, run }; ui.voice = false; renderLayer(); };
+  const ask = (title, text, yes, run) => { ui.ask = { title, text, yes, run }; renderLayer(); };
   try {
     switch (d.do) {
       case 'login': token = (await post('/api/host', { pin: document.getElementById('pin').value.trim() })).token; localStorage.setItem(KEY, token); lastKey = ''; connect(); break;
       case 'join': token = (await post('/api/join', { name: document.getElementById('name').value })).token; localStorage.setItem(KEY, token); lastKey = ''; connect(); break;
       case 'side': ui.side = !ui.side; localStorage.setItem('quiz31_spalte', ui.side ? 'auf' : 'zu'); redraw(); break;
       case 'quiz': ui.quiz = d.id; redraw(); break;
-      case 'voice': ui.voice = !ui.voice; renderLayer(); break;
-      case 'voiceclose': ui.voice = false; renderLayer(); break;
-      case 'probe': speak('Hallo, ich lese die Fragen vor. Wie viele Tiere waren auf der Arche Noah?', true); break;
-      case 'repeat': speak(questionText(S.question), true); break;
       case 'home':
         if (S.phase === 'lobby') toast('Du bist schon auf der Startseite.');
         else ask('Quiz beenden?', 'Du gehst zur Startseite. Die Punkte dieses Spiels gehen verloren. Die Kandidaten bleiben angemeldet.', 'Quiz beenden', () => act('home'));
@@ -453,6 +441,7 @@ document.addEventListener('click', async ev => {
       case 'move': act('move', { playerId: Number(d.id), team: Number(d.team) }); break;
       case 'kick': ask('Kandidat entfernen?', `${d.name} wird abgemeldet.`, 'Entfernen', () => act('kick', { playerId: Number(d.id) })); break;
       case 'start': act('start', { quizId: d.id }); break;
+      case 'lock': act('lock'); break;
       case 'reveal': act('reveal'); break;
       case 'next': act('next'); break;
       case 'answer': act('answer', { value: Number(d.v) }); break;
@@ -463,12 +452,8 @@ document.addEventListener('click', async ev => {
     }
   } catch (e) { toast(e.message); }
 });
-document.addEventListener('change', ev => {
-  if (ev.target.id === 'von') { speechOn = ev.target.checked; localStorage.setItem('quiz31_vorlesen', speechOn ? 'an' : 'aus'); if (!speechOn && 'speechSynthesis' in window) speechSynthesis.cancel(); }
-  if (ev.target.id === 'vsel') { localStorage.setItem('quiz31_stimme', ev.target.value); speak('Das ist die gewählte Stimme.', true); }
-});
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && (ui.ask || ui.voice)) { ui.ask = null; ui.voice = false; renderLayer(); return; }
+  if (ev.key === 'Escape' && ui.ask) { ui.ask = null; renderLayer(); return; }
   if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT') return;
   const btn = app.querySelector('[data-do="login"],[data-do="join"],[data-do="send"]');
   if (btn) btn.click();
@@ -477,5 +462,4 @@ document.addEventListener('keydown', ev => {
 // Alle 4 Minuten ein kurzer Aufruf. So schläft ein Gratis-Server im Internet während des Spiels nicht ein.
 setInterval(() => { fetch('/api/ping').catch(() => {}); }, 4 * 60000);
 if (HOST) fetch('/api/info').then(r => r.json()).then(j => { info = j; redraw(); });
-if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { if (ui.voice) renderLayer(); }; }
 connect();
